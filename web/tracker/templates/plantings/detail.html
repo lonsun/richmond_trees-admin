@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load tracker %}
+{% block title %}Planting Details{% endblock %}
+{% block content %}
+<h2 class="header-inline">Planting Details</h2> {% include "_back.html" %}
+<hr class="section-separator">
+<div class="pull-right">( <a href="{% url 'planting_edit' object.pk %}">Edit</a> | {% url 'planting_delete' object.pk as url %}{% include "_delete.html" with confirm="Are you sure?" %}{% if object.adoption_request and not object.adoption_request.ignore %} | <a href="{% url 'adoption_request_detail' object.adoption_request_id %}">Go To Adoption Request</a>{% endif %} )</div>
+<h4 class="header-inline">Planting</h4>
+<hr class="section-separator">
+{% row "ID" object.pk %}
+{% row "Planted On" object.planted_on %}
+{% row "Event" object.event %}
+{% row "Zone" object.adoption_request.zone %}
+{% row "Address" object.adoption_request.full_address %}
+{% row "Placement" object.placement %}
+{% row "Plant Space Width" object.plant_space_width %}
+{% row "Tree" object.tree %}
+{% row "Stakes Removed" object.stakes_removed %}
+{% row "Initial Checks Received" object.initial_checks_received %}
+<br>
+{% include "plantings/_maintenance.html" %}
+<br>
+{% include "plantings/_notes.html" %}
+{% endblock %}

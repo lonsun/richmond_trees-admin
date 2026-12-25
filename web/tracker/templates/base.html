@@ -1,0 +1,57 @@
+{% load static tracker %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title|default:"Administration" }}{% endblock %} - Richmond Trees</title>
+  <link rel="icon" href="{% static 'img/tree_icon_16x16.png' %}">
+  <link rel="stylesheet" href="{% static 'vendor/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <script type="module" src="{% static 'vendor/datastar.js' %}"></script>
+</head>
+<body>
+{% block header %}
+<nav class="navbar navbar-default" data-signals="{_menu: false, _reports: false}">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" aria-label="Menu" aria-controls="navlinks"
+              data-on:click="$_menu = !$_menu" data-attr:aria-expanded="$_menu ? 'true' : 'false'">
+        <span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="{% url 'home' %}"><img src="{% static 'img/rt_logo_web_header.png' %}" alt="Richmond Trees Logo" height="50"></a>
+    </div>
+    <div class="collapse navbar-collapse" id="navlinks" data-class:in="$_menu">
+      <ul class="nav navbar-nav navbar-right">
+        {% nav_link "home" "Home" "/home" %}
+        {% nav_link "adoption_request_list" "Adoption Requests" "/adoption_requests" %}
+        {% nav_link "planting_list" "Plantings" "/plantings" %}
+        {% nav_link "tree_list" "Trees" "/trees" %}
+        {% nav_link "zone_list" "Zones" "/zones" %}
+        {% nav_link "user_list" "Users" "/users" %}
+        <li class="dropdown {% if request.path|slice:':9' == '/reports/' %}active{% endif %}"
+            data-class:open="$_reports" data-on:click__outside="$_reports = false"
+            data-on:keydown__window="evt.key === 'Escape' && ($_reports = false)">
+          <a href="{% url 'plantings_report' %}" role="button" aria-haspopup="true"
+             data-on:click__prevent="$_reports = !$_reports"
+             data-attr:aria-expanded="$_reports ? 'true' : 'false'">Reports <span class="caret"></span></a>
+          <ul class="dropdown-menu">
+            <li><a href="{% url 'plantings_report' %}">Plantings Report</a></li>
+            <li><a href="{% url 'adoption_requests_report' %}">Adoption Requests Report</a></li>
+          </ul>
+        </li>
+        <li>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button class="nav-button" title="Log out" aria-label="Log out"><span class="glyphicon glyphicon-log-out" aria-hidden="true"></span></button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endblock %}
+{% include "_flash.html" %}
+<main class="container-fluid">
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

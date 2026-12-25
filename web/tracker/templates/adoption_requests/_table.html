@@ -1,0 +1,25 @@
+{% load tracker %}
+<div class="table-responsive">
+  <table class="table table-hover">
+    <thead>
+      <tr><th>ID</th><th>Received On</th><th>House Number</th><th>Street Name</th><th>Owner</th><th>Phone</th><th>Email</th><th>Tree Preference</th><th>Concrete?</th><th>Wires?</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for item in adoption_requests %}
+      <tr>
+        <td>{{ item.pk }}</td>
+        <td class="text-nowrap">{{ item.received_on|show }}</td>
+        <td>{{ item.house_number|show }}</td>
+        <td>{{ item.street_name|show }}</td>
+        <td>{{ item.owner_full_name }}</td>
+        <td>{{ item.owner_phone|show }}</td>
+        <td>{{ item.owner_email|show }}</td>
+        <td>{{ item.tree|show }}</td>
+        <td>{{ item.concrete_removal|show }}</td>
+        <td>{{ item.wires|show }}</td>
+        <td><a href="{% url 'adoption_request_detail' item.pk %}">Details</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

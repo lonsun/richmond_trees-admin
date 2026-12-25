@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load tracker %}
+{% block title %}Adoption Request Details{% endblock %}
+{% block content %}
+<div class="pull-right">( <a href="{% url 'adoption_request_edit' object.pk %}">Edit</a> | {% url 'adoption_request_delete' object.pk as url %}{% include "_delete.html" with confirm="Delete this adoption request? Its plantings will stay in the system." %} )</div>
+<h2 class="header-inline">Adoption Request Details</h2> {% include "_back.html" %}
+<br><br>
+{% row "ID" object.pk %}
+{% row "Received On" object.received_on %}
+{% row "Address" object.full_address %}
+{% row "Zone" object.zone %}
+{% row "Owner Name" object.owner_full_name %}
+{% row "Owner Phone" object.owner_phone %}
+{% row "Owner Email" object.owner_email %}
+{% row "Concrete Removal?" object.concrete_removal %}
+{% row "Wires?" object.wires %}
+{% row "Spanish Speaker?" object.spanish_speaker %}
+{% row "Source" object.source %}
+{% row "Contacted On" object.contacted_on %}
+{% row "Sent to COR On" object.form_sent_to_cor_on %}
+{% row "Site Pre-assessed On" object.site_pre_assessed_on %}
+{% row "Site Assessed On" object.site_assessed_on %}
+{% row "Tree Preference" object.tree %}
+{% row "Number of Trees" object.number_of_trees %}
+{% row "Plant Space Width" object.plant_space_width %}
+{% row "Room for Tree?" object.room_for_tree %}
+{% row "Note" object.note %}
+{% row "Completed?" object.completed %}
+{% row "Created By" object.created_by %}
+{% row "Created On" object.created_at %}
+{% endblock %}

@@ -1,0 +1,72 @@
+/* Richmond Trees styles, on top of Bootstrap 3.4.1 */
+:root { --green: #5f7341; --danger: #af1212; }
+
+body, .btn, .form-control { font-family: Tahoma, Geneva, sans-serif; }
+a, .btn-link { color: #3f6f2a; }
+a:hover, a:focus, .btn-link:hover, .btn-link:focus { color: #2c4e1d; }
+
+/* Navigation bar */
+.navbar-default { background-color: var(--green); }
+.navbar-header { min-height: 86px; }
+.navbar-brand { height: auto; }
+.navbar-default .navbar-nav > li > a,
+.navbar-default .nav-button {
+  margin-top: 1px;
+  padding-top: 34px;
+  padding-bottom: 32px;
+  font-size: 18px;
+  color: #fff;
+}
+.navbar-default .navbar-nav > li > a:hover,
+.navbar-default .navbar-nav > li > a:focus,
+.navbar-default .nav-button:hover { color: #dfe8d3; }
+.navbar-default .navbar-nav > .active > a,
+.navbar-default .navbar-nav > .active > a:hover,
+.navbar-default .navbar-nav > .active > a:focus { background-color: #fff; color: var(--green); }
+.navbar-default .navbar-nav > .open > a,
+.navbar-default .navbar-nav > .open > a:hover,
+.navbar-default .navbar-nav > .open > a:focus { background-color: inherit; }
+.navbar-default .navbar-nav > .open:not(.active) > a { color: #fff; }
+.nav-button { padding-left: 15px; padding-right: 15px; border: 0; background: none; }
+.navbar-default .navbar-toggle .icon-bar { background-color: #fff; }
+.navbar-default .navbar-toggle:hover, .navbar-default .navbar-toggle:focus { background-color: #4c5c34; }
+
+@media (max-width: 767px) {
+  .navbar-header { min-height: 0; }
+  .navbar-toggle { margin-top: 24px; }
+  .navbar-default .navbar-nav > li > a,
+  .navbar-default .nav-button { padding-top: 10px; padding-bottom: 10px; }
+  .navbar-default .navbar-nav .open .dropdown-menu > li > a { color: #fff; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .navbar-default .navbar-nav > li > a,
+  .navbar-default .nav-button { font-size: 14px; padding-left: 8px; padding-right: 8px; }
+}
+
+/* Links that are buttons, because they change data */
+.link-form { display: inline; }
+.link-form .btn-link { padding: 0; border: 0; vertical-align: baseline; }
+
+/* Forms */
+.form-control:focus { border-color: var(--green); }
+.btn:focus, .btn:active:focus { outline: 2px auto var(--green); }
+label.required::after { content: " *"; }
+.has-error .help-block, .text-danger { color: var(--danger); }
+
+/* Page parts */
+.centered-col { float: none; margin: 0 auto; }
+.header-inline { display: inline; padding-right: 10px; }
+.edit-row { margin-bottom: 10px; }
+.edit-row > div:last-child { white-space: pre-line; overflow-wrap: anywhere; }
+hr.section-separator { margin: 10px 0; border-color: #c8d7ff; }
+.login-header {
+  min-width: 240px;
+  margin-top: 15px;
+  padding: 8px 0;
+  border-radius: 5px;
+  background-color: var(--green);
+}
+.note-column { width: 20%; }
+.note-text { white-space: pre-line; }
+.actions { padding-left: 15px; margin-bottom: 0; }
+.map-canvas { height: 70vh; min-height: 400px; }

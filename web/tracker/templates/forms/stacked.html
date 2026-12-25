@@ -1,0 +1,10 @@
+{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+{% for field in form %}
+{% if field.is_hidden %}{{ field }}{% else %}
+<div class="form-group {% if field.errors %}has-error{% endif %}">
+  {% if field.field.widget.input_type != "checkbox" %}<label {% if field.id_for_label %}for="{{ field.id_for_label }}"{% endif %} class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>
+  {% elif field.field.widget.allow_multiple_selected %}<strong>{{ field.label }}</strong>{% endif %}
+  {% include "forms/_field.html" %}
+</div>
+{% endif %}
+{% endfor %}

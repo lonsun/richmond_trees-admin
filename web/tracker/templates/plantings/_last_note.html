@@ -1,0 +1,2 @@
+{% load tracker %}{% with note=planting.last_note %}{% if note %}<i>{{ note.created_by|show }} -- {{ note.created_at|show }}</i><br>
+<span class="note-text">{{ note.note }}</span>{% endif %}{% endwith %}
