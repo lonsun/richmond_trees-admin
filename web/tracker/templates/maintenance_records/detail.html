@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load tracker %}
+{% block title %}Maintenance Record Details{% endblock %}
+{% block content %}
+<h2 class="header-inline">Maintenance Record Details</h2> ( <a href="{% url 'planting_detail' object.planting_id %}">Back to Planting</a> )
+<br><br>
+{% row "Maintenance Date" object.maintenance_date %}
+{% row "Status Code" object.status_code %}
+{% row "Reason Code(s)" object.reason_codes %}
+{% row "Diameter Breast Height" object.diameter_breast_height %}
+{% row "Entered By" object.created_by %}
+{% row "Updated At" object.updated_at %}
+{% row "Created At" object.created_at %}
+{% endblock %}

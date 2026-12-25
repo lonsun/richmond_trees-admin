@@ -1,0 +1,9 @@
+{% if field.field.widget.input_type == "checkbox" and not field.field.widget.allow_multiple_selected %}
+<div class="checkbox"><label>{{ field }} {{ field.label }}</label></div>
+{% elif field.field.widget.allow_multiple_selected and field.field.widget.input_type == "checkbox" %}
+{% for option in field %}<div class="checkbox"><label>{{ option.tag }} {{ option.choice_label }}</label></div>{% endfor %}
+{% else %}
+{{ field }}
+{% endif %}
+{% for error in field.errors %}<span class="help-block">{{ error }}</span>{% endfor %}
+{% if field.help_text %}<span class="help-block">{{ field.help_text }}</span>{% endif %}

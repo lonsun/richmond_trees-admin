@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load tracker %}
+{% block title %}Zone Details{% endblock %}
+{% block content %}
+<div class="pull-right">( <a href="{% url 'zone_edit' object.pk %}">Edit</a> | {% url 'zone_delete' object.pk as url %}{% include "_delete.html" with confirm="Are you sure?" %} )</div>
+<h2 class="header-inline">Zone Details</h2> {% include "_back.html" %}
+<br><br>
+{% row "ID" object.pk %}
+{% row "Name" object.name %}
+{% row "Description" object.description %}
+{% endblock %}
