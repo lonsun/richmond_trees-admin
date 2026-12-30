@@ -5,6 +5,7 @@ from django.contrib.auth.password_validation import (
     password_validators_help_texts,
     validate_password,
 )
+from django.core.validators import validate_email
 
 from .models import AdoptionRequest, MaintenanceRecord, Note, Planting, Tree, User, Zone
 
@@ -113,7 +114,10 @@ class OwnUserForm(UserForm):
 
 
 class AdoptionRequestForm(BootstrapMixin, forms.ModelForm):
-    owner_email = forms.EmailField(required=False)
+    # Not an email input: the browser would refuse to submit a malformed saved email.
+    owner_email = forms.CharField(
+        required=False, empty_value=None, widget=forms.TextInput(attrs={"inputmode": "email"})
+    )
     concrete_removal = checkbox()
     wires = checkbox()
     spanish_speaker = checkbox()
@@ -157,6 +161,13 @@ class AdoptionRequestForm(BootstrapMixin, forms.ModelForm):
             self.initial.setdefault("state", AdoptionRequest.DEFAULT_STATE)
         self.fields["tree"].queryset = Tree.objects.order_by("common_name")
         self.fields["zone"].queryset = Zone.objects.order_by("id")
+
+    def clean_owner_email(self):
+        """Check new emails only, so older records with a malformed one can still be saved."""
+        email = self.cleaned_data["owner_email"]
+        if email and "owner_email" in self.changed_data:
+            validate_email(email)
+        return email
 
     @property
     def address_changed(self):

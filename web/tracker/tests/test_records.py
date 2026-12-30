@@ -112,6 +112,21 @@ class AdoptionRequestTests(AppTestCase):
         self.assertContains(response, "successfully created")
         self.assertContains(response, "could not be found on the map")
 
+    def test_only_a_changed_email_is_checked(self, geocode):
+        legacy = self.make_request(owner_email="bob@example")
+        url = f"/adoption_requests/{legacy.pk}/edit"
+        form = self.FORM | {"owner_email": "bob@example"}
+        self.assertRedirects(
+            self.client.post(url, form | {"wires": "on"}), f"/adoption_requests/{legacy.pk}"
+        )
+        legacy.refresh_from_db()
+        self.assertTrue(legacy.wires)
+        self.assertEqual(legacy.owner_email, "bob@example")
+        response = self.client.post(url, form | {"owner_email": "bob@other"})
+        self.assertContains(response, "Enter a valid email address.")
+        response = self.client.post("/adoption_requests/new", form)
+        self.assertContains(response, "Enter a valid email address.")
+
     def test_edit_keeps_a_city_other_than_richmond(self, geocode):
         other = self.make_request(city="El Cerrito")
         response = self.client.get(f"/adoption_requests/{other.pk}/edit")
