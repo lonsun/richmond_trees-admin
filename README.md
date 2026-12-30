@@ -35,6 +35,8 @@ Run the tests with `python manage.py test`, and the linter with `ruff check .`.
 | `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD` | yes | For activation and password emails. `SMTP_PORT` defaults to 587. |
 | `GOOGLE_MAPS_API_KEY` | for maps | Used in the browser, so restrict it to the app's host name |
 | `GOOGLE_GEOCODE_KEY` | for maps | Used by the server to find an address's coordinates. Website restrictions would block it. |
+| `BACKUP_PUBLIC_KEY`, `BACKUP_BUCKET`, `BACKUP_ACCESS_KEY`, `BACKUP_SECRET_KEY` | for backups | See [Backups](#backups). `BACKUP_ENDPOINT` defaults to Google Cloud Storage. |
+| `BACKUP_ALERT_EMAIL` | no | Gets an email when a backup fails |
 | `DEBUG` | no | `1` for local development only |
 
 Without `DEBUG=1`, the app expects to run behind a proxy that handles HTTPS and sets
@@ -70,7 +72,52 @@ Each deploy runs `migrate --fake-initial` before the new version starts. If a de
 wrong, `heroku rollback --app richmond-trees-admin` returns to the release before it, but
 does not undo database migrations.
 
-Afterwards, the System page in the app tests email and Google Maps.
+Afterwards, the System page in the app tests email, Google Maps and the backups.
+
+## Backups
+
+Heroku keeps its own daily backups for a week. In addition, `python manage.py backup` runs every
+night through Heroku Scheduler. It dumps the database, checks the dump, encrypts it with
+[age](https://age-encryption.org) and stores it in a Google Cloud Storage bucket.
+
+Only the public key is on Heroku. Without the private key, which only the owner has, nobody can
+open a backup, and a lost key can't be replaced. The app can add backups but can't change or
+delete them.
+
+### Set it up
+
+1. Make the key pair on your own computer with `age-keygen -o backup-key.txt`. Keep the file in a
+   password manager and in a second place offline. The `age1...` line in it is the public key.
+2. Create the bucket and an account that can only add and read files. In Google Cloud Shell:
+
+   ```sh
+   PROJECT=your-project BUCKET=your-bucket
+   ACCOUNT=trees-backup@$PROJECT.iam.gserviceaccount.com
+   gcloud config set project $PROJECT
+   gcloud storage buckets create gs://$BUCKET --location=us-east1 \
+     --uniform-bucket-level-access --public-access-prevention --retention-period=90d
+   gcloud iam service-accounts create trees-backup
+   for ROLE in objectCreator objectViewer; do
+     gcloud storage buckets add-iam-policy-binding gs://$BUCKET \
+       --member=serviceAccount:$ACCOUNT --role=roles/storage.$ROLE
+   done
+   gcloud storage hmac create $ACCOUNT   # prints the access key and the secret key
+   ```
+
+3. Set the `BACKUP_` variables on Heroku.
+4. Add Heroku Scheduler, with a daily job that runs `python manage.py backup`.
+
+### Restore one
+
+Download a file from the bucket, then decrypt it and restore it into an empty database:
+
+```sh
+age --decrypt -i backup-key.txt -o trees.dump richmond-trees-DATE.dump.age
+createdb trees_restored
+pg_restore --no-owner -d trees_restored trees.dump   # needs PostgreSQL 18's pg_restore
+```
+
+Do this every few months, to be sure that the key and the backups still work.
 
 ## Where things are
 
@@ -81,7 +128,8 @@ Afterwards, the System page in the app tests email and Google Maps.
 | `tracker/exports.py` | CSV exports |
 | `tracker/auth.py`, `tracker/authlogic.py` | Sign-in rules and Rails password hashes |
 | `tracker/geocoding.py` | Address lookup |
-| `tracker/views/system.py` | The System page, which tests email and Google Maps |
+| `tracker/backups.py` | Encrypted off-site backups |
+| `tracker/views/system.py` | The System page, which tests email, Google Maps and backups |
 | `tracker/views/` | Pages |
 
 Deleting an adoption request, planting, maintenance record or note only hides it. The row

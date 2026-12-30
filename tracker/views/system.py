@@ -1,7 +1,8 @@
-"""The System page: a small live test of email and of each Google Maps key."""
+"""The System page: small live tests of email, Google Maps and the off-site backups."""
 
 import logging
 import time
+from datetime import timedelta
 from smtplib import (
     SMTPAuthenticationError,
     SMTPException,
@@ -9,6 +10,8 @@ from smtplib import (
     SMTPResponseException,
     SMTPServerDisconnected,
 )
+from urllib.error import HTTPError
+from xml.etree.ElementTree import ParseError
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -17,12 +20,14 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_POST, require_safe
 
-from .. import geocoding
+from .. import backups, geocoding
+from ..templatetags.tracker import show
 from .common import is_datastar
 
 logger = logging.getLogger(__name__)
 
 SECONDS_BETWEEN_EMAILS = 60
+BACKUP_MAX_AGE = timedelta(hours=36)
 # Richmond City Hall
 ADDRESS = "450 Civic Center Plaza, Richmond, CA 94804"
 
@@ -40,6 +45,12 @@ def missing_settings():
             SMTP_PASSWORD=settings.EMAIL_HOST_PASSWORD,
         ),
         "geocoding": missing(GOOGLE_GEOCODE_KEY=settings.GOOGLE_GEOCODE_KEY),
+        "backups": missing(
+            BACKUP_PUBLIC_KEY=settings.BACKUP_PUBLIC_KEY,
+            BACKUP_BUCKET=settings.BACKUP_BUCKET,
+            BACKUP_ACCESS_KEY=settings.BACKUP_ACCESS_KEY,
+            BACKUP_SECRET_KEY=settings.BACKUP_SECRET_KEY,
+        ),
         "map": missing(GOOGLE_MAPS_API_KEY=settings.GOOGLE_MAPS_API_KEY),
     }
 
@@ -99,7 +110,28 @@ def check_geocoding(request):
     return False, problem
 
 
-CHECKS = {"email": check_email, "geocoding": check_geocoding}
+def check_backups(request):
+    try:
+        newest = backups.newest_backup()
+    except HTTPError as error:
+        logger.warning("The backup storage answered %s", error.code)
+        return False, (
+            f"The backup storage refused the request ({error.code}). Check BACKUP_BUCKET, "
+            "BACKUP_ACCESS_KEY and BACKUP_SECRET_KEY."
+        )
+    except (OSError, ParseError) as error:
+        logger.warning("The backup storage could not be read: %s", type(error).__name__)
+        return False, f"Could not read the backup storage ({type(error).__name__})."
+    if not newest:
+        return False, "There are no backups yet."
+    name, stored_at, size = newest
+    text = f"The newest backup is from {show(stored_at)} ({max(1, round(size / 1024)):,} KB)."
+    if timezone.now() - stored_at > BACKUP_MAX_AGE:
+        return False, f"{text} There should be one every night, so check the nightly job."
+    return True, text
+
+
+CHECKS = {"email": check_email, "geocoding": check_geocoding, "backups": check_backups}
 
 
 @require_safe

@@ -134,6 +134,14 @@ GOOGLE_GEOCODE_KEY = os.environ.get("GOOGLE_GEOCODE_KEY", "")
 # policy, same-origin, would leave the address out.
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
+# Off-site backups: encrypted for BACKUP_PUBLIC_KEY, then stored in a bucket with an S3 API
+BACKUP_PUBLIC_KEY = os.environ.get("BACKUP_PUBLIC_KEY", "")
+BACKUP_BUCKET = os.environ.get("BACKUP_BUCKET", "")
+BACKUP_ACCESS_KEY = os.environ.get("BACKUP_ACCESS_KEY", "")
+BACKUP_SECRET_KEY = os.environ.get("BACKUP_SECRET_KEY", "")
+BACKUP_ENDPOINT = os.environ.get("BACKUP_ENDPOINT", "https://storage.googleapis.com")
+BACKUP_ALERT_EMAIL = os.environ.get("BACKUP_ALERT_EMAIL", "")
+
 # Production runs behind a proxy (such as Heroku's router) that terminates HTTPS.
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
