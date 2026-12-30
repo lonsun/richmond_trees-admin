@@ -41,8 +41,8 @@ These are the Rails app's variables in capitals, apart from `SECRET_KEY`, `ALLOW
 and `DATABASE_URL`.
 
 Without `DEBUG=1`, the app expects to run behind a proxy that handles HTTPS and sets
-`X-Forwarded-Proto` and `X-Forwarded-For`, as Cloud Run does. The `Dockerfile` builds the
-production image.
+`X-Forwarded-Proto` and `X-Forwarded-For`, as Heroku and Cloud Run do. Heroku uses
+`Procfile` and `.python-version`; the `Dockerfile` is for hosts that run containers.
 
 ## Start from the Rails database
 
@@ -59,6 +59,31 @@ People keep their usernames and passwords. A password hash from Rails is checked
 did it, then replaced with a Django hash the first time that person signs in.
 After that, the Rails app no longer accepts that password on the same database, so give
 Django its own copy.
+
+## Run it on Heroku
+
+This makes a second Heroku app next to the Rails one, with its own database. The Rails app
+is only read from. Replace `NEW` and `RAILS` with the two app names.
+
+```sh
+heroku create NEW --stack heroku-26 --no-remote
+heroku addons:create heroku-postgresql:essential-0 --app NEW --wait
+heroku config:set --app NEW PGSSLMODE=require SECRET_KEY="$(openssl rand -hex 32)" \
+  ALLOWED_HOSTS=NEW-0123456789ab.herokuapp.com   # the host name that the first command printed
+
+# Copy the data. This replaces everything in NEW's database.
+heroku pg:copy RAILS::DATABASE_URL DATABASE_URL --app NEW --confirm NEW
+
+# Deploy only this folder, from the top of the repository
+git push https://git.heroku.com/NEW.git "$(git subtree split --prefix web)":refs/heads/main
+heroku ps:type web=basic --app NEW
+```
+
+Then set the email and Google variables above, using the values from the Rails app
+(`heroku config --app RAILS`).
+
+Each deploy runs `migrate --fake-initial` before the new version starts. After copying the
+data again, run it by hand: `heroku run --app NEW python manage.py migrate --fake-initial`.
 
 ## Where things are
 

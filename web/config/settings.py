@@ -130,7 +130,7 @@ if DEBUG and not EMAIL_HOST:
 GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "")
 GOOGLE_GEOCODE_KEY = os.environ.get("GOOGLE_GEOCODE_KEY", "")
 
-# Production runs behind a proxy (Cloud Run) that terminates HTTPS.
+# Production runs behind a proxy (such as Heroku's router) that terminates HTTPS.
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
