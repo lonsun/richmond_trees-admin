@@ -85,6 +85,16 @@ class BackupTests(AppTestCase):
             self.assertEqual(mail.outbox[0].to, ["owner@example.com"])
             self.assertIn(reason, mail.outbox[0].body)
 
+    @override_settings(BACKUP_PUBLIC_KEY="age1pq1notusable")
+    def test_an_unusable_key_is_explained(self):
+        with (
+            self.assertLogs("tracker.management.commands.backup", "ERROR"),
+            self.assertRaises(CommandError),
+        ):
+            self.back_up()
+        self.assertIsNone(self.sent)
+        self.assertContains(self.check(return_value=listing()), "BACKUP_PUBLIC_KEY can")
+
     def check(self, **send):
         with mock.patch("tracker.backups.send", **send):
             return self.client.post("/system/backups", headers=DATASTAR)

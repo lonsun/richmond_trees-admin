@@ -66,9 +66,18 @@ def run(command, **options):
     return result.stdout
 
 
+def public_key():
+    try:
+        return pyrage.x25519.Recipient.from_str(settings.BACKUP_PUBLIC_KEY.strip())
+    except pyrage.RecipientError:
+        raise BackupError(
+            "BACKUP_PUBLIC_KEY can't be used. It must be a standard age public key, which "
+            "age-keygen makes with the option -pq=false."
+        ) from None
+
+
 def encrypt(data):
-    recipient = pyrage.x25519.Recipient.from_str(settings.BACKUP_PUBLIC_KEY)
-    return pyrage.encrypt(data, [recipient])
+    return pyrage.encrypt(data, [public_key()])
 
 
 def newest_backup():

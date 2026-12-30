@@ -112,7 +112,10 @@ def check_geocoding(request):
 
 def check_backups(request):
     try:
+        backups.public_key()
         newest = backups.newest_backup()
+    except backups.BackupError as error:
+        return False, str(error)
     except HTTPError as error:
         logger.warning("The backup storage answered %s", error.code)
         return False, (

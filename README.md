@@ -86,8 +86,9 @@ delete them.
 
 ### Set it up
 
-1. Make the key pair on your own computer with `age-keygen -o backup-key.txt`. Keep the file in a
-   password manager and in a second place offline. The `age1...` line in it is the public key.
+1. Make the key pair on your own computer with `age-keygen -pq=false -o backup-key.txt`. (The
+   library the app uses can't read age's newer post-quantum keys.) Keep the file in a password
+   manager and in a second place offline. The `age1...` line in it is the public key.
 2. Create the bucket and an account that can only add and read files. In Google Cloud Shell:
 
    ```sh
