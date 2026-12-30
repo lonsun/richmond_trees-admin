@@ -1,5 +1,0 @@
-__pycache__/
-*.pyc
-/staticfiles/
-.venv/
-.env

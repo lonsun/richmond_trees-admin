@@ -1,4 +1,4 @@
-"""Settings come from environment variables; web/README.md lists them."""
+"""Settings come from environment variables; README.md lists them."""
 
 import os
 from pathlib import Path
