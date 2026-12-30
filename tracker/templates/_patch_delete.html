@@ -1,0 +1,3 @@
+{# A Delete link that updates the page in place. Include with `url` and `confirm`. #}
+<form class="link-form" method="post" action="{{ url }}" data-confirm="{{ confirm }}"
+      data-on:submit="confirm(el.dataset.confirm) && @post(el.action, {contentType: 'form'})">{% csrf_token %}<button class="btn btn-link">Delete</button></form>

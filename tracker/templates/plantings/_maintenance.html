@@ -1,0 +1,23 @@
+{% load tracker %}<section id="maintenance">
+  <hr class="section-separator">
+  <div class="pull-right">( <a href="{% url 'maintenance_new' object.pk %}">Add New Maintenance Record</a> )</div>
+  <h4 class="header-inline">Maintenance Records</h4> ( {{ maintenance_records|length }} total )
+  <hr class="section-separator">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Entered By</th><th>Maintained On</th><th>Status Code</th><th>Reason Code(s)</th><th>Diameter Breast Height</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for record in maintenance_records %}
+        <tr id="maintenance-{{ record.pk }}">
+          <td>{{ record.created_by|show }}</td>
+          <td>{{ record.maintenance_date|show }}</td>
+          <td>{{ record.status_code|show }}</td>
+          <td>{{ record.reason_codes|show }}</td>
+          <td>{{ record.diameter_breast_height|show }}</td>
+          <td><a href="{% url 'maintenance_detail' record.pk %}">Details</a> | <a href="{% url 'maintenance_edit' record.pk %}">Edit</a> | {% url 'maintenance_delete' record.pk as url %}{% include "_patch_delete.html" with confirm="Are you sure?" %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

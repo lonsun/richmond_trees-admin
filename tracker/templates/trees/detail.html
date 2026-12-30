@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load tracker %}
+{% block title %}Tree Details{% endblock %}
+{% block content %}
+<div class="pull-right">( <a href="{% url 'tree_edit' object.pk %}">Edit</a> | {% url 'tree_delete' object.pk as url %}{% include "_delete.html" with confirm="Are you sure?" %} )</div>
+<h2 class="header-inline">Tree Details</h2> {% include "_back.html" %}
+<br><br>
+{% row "Common Name" object.common_name %}
+{% row "Scientific Name" object.scientific_name %}
+{% row "Family Name" object.family_name %}
+{% endblock %}

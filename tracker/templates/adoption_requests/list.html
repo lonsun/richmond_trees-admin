@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Adoption Requests{% endblock %}
+{% block content %}
+<div class="pull-right">( <a href="{% url 'adoption_request_new' %}">Add New Adoption Request</a> )</div>
+{% include "adoption_requests/_listing.html" %}
+{% endblock %}

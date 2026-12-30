@@ -1,0 +1,11 @@
+<div id="listing">
+<h2 class="header-inline">Adoption Requests</h2> ( {{ adoption_requests|length }} total )
+<form action="{% url 'adoption_request_list' %}">
+  <div class="checkbox"><label>
+    <input type="checkbox" name="include_completed" {% if include_completed %}checked{% endif %}
+           data-on:change="history.replaceState(null, '', el.checked ? '?include_completed=on' : location.pathname); @get(el.form.action, {contentType: 'form'})">
+    Include completed
+  </label></div>
+</form>
+{% include "adoption_requests/_table.html" %}
+</div>

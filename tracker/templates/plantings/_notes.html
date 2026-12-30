@@ -1,0 +1,30 @@
+{% load tracker %}<section id="notes">
+  <hr class="section-separator">
+  <h4 class="header-inline">Notes</h4> ( {{ notes|length }} total )
+  <hr class="section-separator">
+  <div class="row">
+    <div class="col-xs-12 col-md-6">
+      <form method="post" action="{% url 'note_add' object.pk %}" data-on:submit="@post(el.action, {contentType: 'form'})">
+        {% csrf_token %}
+        {{ note_form }}
+        <button class="btn btn-default">Add Note</button>
+      </form>
+    </div>
+  </div>
+  <br>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Entered By</th><th>Entered On</th><th>Note</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for note in notes %}
+        <tr id="note-{{ note.pk }}">
+          <td>{{ note.created_by|show }}</td>
+          <td class="text-nowrap">{{ note.created_at|show }}</td>
+          <td class="note-text">{{ note.note }}</td>
+          <td>{% url 'note_delete' note.pk as url %}{% include "_patch_delete.html" with confirm="Are you sure?" %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

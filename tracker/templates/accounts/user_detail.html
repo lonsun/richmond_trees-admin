@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load tracker %}
+{% block title %}User Details{% endblock %}
+{% block content %}
+<div class="pull-right">( <a href="{% url 'user_edit' object.pk %}">Edit</a> | {% url 'user_delete' object.pk as url %}{% include "_delete.html" with confirm="Are you sure?" %} )</div>
+<h2 class="header-inline">User Details</h2> {% include "_back.html" %}
+<br><br>
+{% row "Active?" object.is_active %}
+{% row "First Name" object.first_name %}
+{% row "Last Name" object.last_name %}
+{% row "Username" object.username %}
+{% row "Email" object.email %}
+{% row "Phone" object.phone %}
+{% row "Created On" object.created_at %}
+{% row "Login Count" object.login_count %}
+{% row "Last Login" object.last_login_at %}
+{% row "Last Login IP" object.last_login_ip %}
+{% endblock %}

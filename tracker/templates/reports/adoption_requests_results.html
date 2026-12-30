@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Adoption Request Report Results{% endblock %}
+{% block content %}
+<div class="pull-right">
+  <a class="btn btn-default" href="{% url 'adoption_requests_results_csv' %}?{{ request.GET.urlencode }}">Export to CSV</a>
+  <a class="btn btn-default" href="{% url 'adoption_requests_map' %}?{{ request.GET.urlencode }}" target="_blank">Map Results</a>
+</div>
+<h2 class="header-inline">Adoption Request Report Results</h2> ( {{ adoption_requests|length }} total )
+<br><br>
+{% include "adoption_requests/_table.html" %}
+{% endblock %}

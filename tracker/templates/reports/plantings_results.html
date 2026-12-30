@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load tracker %}
+{% block title %}Plantings Report Results{% endblock %}
+{% block content %}
+<div class="pull-right">
+  <a class="btn btn-default" href="{% url 'plantings_results_csv' %}?{{ request.GET.urlencode }}">Export to CSV</a>
+  <a class="btn btn-default" href="{% url 'plantings_map' %}?{{ request.GET.urlencode }}" target="_blank">Map Results</a>
+</div>
+<h2 class="header-inline">Plantings Report Results</h2> ( {{ plantings|length }} total )
+<br><br>
+<div class="table-responsive">
+  <table class="table table-hover">
+    <thead><tr><th>ID</th><th>Planted On</th><th>Zone</th><th>House Number</th><th>Street Name</th><th>Placement</th><th>Tree</th><th>Last Maintenance Date</th><th>Last Status Code</th><th class="note-column">Last Note</th><th>GPS Coordinates</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for planting in plantings %}{% with home=planting.adoption_request %}
+      <tr>
+        <td>{{ planting.pk }}</td>
+        <td class="text-nowrap">{{ planting.planted_on|show }}</td>
+        <td>{{ home.zone|show }}</td>
+        <td>{{ home.house_number|show }}</td>
+        <td>{{ home.street_name|show }}</td>
+        <td>{{ planting.placement|show }}</td>
+        <td>{{ planting.tree|show }}</td>
+        <td>{{ planting.last_maintenance_date|show }}</td>
+        <td>{{ planting.last_status_code|show }}</td>
+        <td>{% include "plantings/_last_note.html" %}</td>
+        <td>{% if home.latitude is not None and home.longitude is not None %}{{ home.latitude }}, {{ home.longitude }}{% endif %}</td>
+        <td>{% include "plantings/_actions.html" %}</td>
+      </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

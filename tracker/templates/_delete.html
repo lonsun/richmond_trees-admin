@@ -1,0 +1,2 @@
+{# A Delete link. Include with `url` and `confirm`. #}
+<form class="link-form" method="post" action="{{ url }}" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ confirm }}">{% csrf_token %}<button class="btn btn-link">Delete</button></form>

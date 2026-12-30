@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="container">
+  <h3>Welcome to the Richmond Trees Administration Application!</h3>
+  <hr>
+  <h4>Quick Search</h4>
+  <form class="form-inline">
+    <div class="form-group">
+      <label for="planting_id">Planting ID:</label>
+      <input class="form-control" type="text" inputmode="numeric" name="planting_id" id="planting_id" required>
+    </div>
+    <button class="btn btn-default">Search</button>
+  </form>
+</div>
+{% endblock %}

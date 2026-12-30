@@ -1,0 +1,12 @@
+<section id="check-email" class="check">
+  <h3>Email</h3>
+  <p>Sends a short message to your own address, {{ request.user.email }}.</p>
+  {% include "system/_missing.html" with names=missing.email %}
+  {% if not missing.email %}
+  <form method="post" action="{% url 'system_check' 'email' %}" data-indicator:_busy data-on:submit="@post(el.action, {contentType: 'form'})">
+    {% csrf_token %}
+    <button class="btn btn-default" data-attr:disabled="$_busy">Send test email</button>
+  </form>
+  {% include "system/_result.html" with result=email_result %}
+  {% endif %}
+</section>

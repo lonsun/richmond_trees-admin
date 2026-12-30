@@ -1,0 +1,5 @@
+{% load tracker %}<div role="status">{% if result %}
+  <div class="alert alert-{{ result.passed|yesno:"success,danger,warning" }}">
+    <strong>{{ result.passed|yesno:"Passed,Failed,Not run" }}</strong> at {{ result.at|show }}<br>{{ result.text }}
+  </div>
+{% endif %}</div>

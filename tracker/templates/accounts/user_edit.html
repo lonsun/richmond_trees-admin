@@ -1,0 +1,11 @@
+{% extends "form.html" %}
+{% block after_form %}
+{% if not is_self %}
+<br>
+<form method="post" action="{% url 'user_send_password_reset' object.pk %}" onsubmit="return confirm('Send password reset email?')">
+  {% csrf_token %}
+  <button class="btn btn-default">Reset Password</button>
+  <span class="help-block">Emails a link for choosing a new password. Using the link also makes the account active.</span>
+</form>
+{% endif %}
+{% endblock %}

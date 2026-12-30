@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Map{% endblock %}
+{% block content %}
+{% if missing %}<p>{{ missing }} result{{ missing|pluralize:" has,s have" }} no map location, so {{ missing|pluralize:"it is,they are" }} not shown.</p>{% endif %}
+{% if api_key %}
+<div id="map" class="map-canvas" data-icons="{% get_static_prefix %}img/"></div>
+{{ markers|json_script:"markers" }}
+<script src="{% static 'map.js' %}"></script>
+<script async src="https://maps.googleapis.com/maps/api/js?key={{ api_key|urlencode }}&loading=async&callback=initMap"></script>
+{% else %}
+<div class="alert alert-warning">The map needs a Google Maps key. Set GOOGLE_MAPS_API_KEY for this app.</div>
+{% endif %}
+{% endblock %}
