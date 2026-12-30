@@ -101,6 +101,10 @@ class AdoptionRequestTests(AppTestCase):
 
     def test_edit_geocodes_only_when_the_address_changes(self, geocode):
         url = f"/adoption_requests/{self.request.pk}/edit"
+        # The first save has no location yet, so it looks the address up.
+        self.client.post(url, self.FORM)
+        geocode.assert_called_once()
+        geocode.reset_mock()
         self.client.post(url, self.FORM | {"wires": "on"})
         geocode.assert_not_called()
         self.client.post(url, self.FORM | {"house_number": "999"})
@@ -111,6 +115,11 @@ class AdoptionRequestTests(AppTestCase):
         response = self.client.post("/adoption_requests/new", self.FORM, follow=True)
         self.assertContains(response, "successfully created")
         self.assertContains(response, "could not be found on the map")
+        created = AdoptionRequest.objects.latest("id")
+        geocode.return_value = (Decimal("12.345678"), Decimal("-98.765432"))
+        self.client.post(f"/adoption_requests/{created.pk}/edit", self.FORM)
+        created.refresh_from_db()
+        self.assertEqual(created.latitude, Decimal("12.345678"))
 
     def test_only_a_changed_email_is_checked(self, geocode):
         legacy = self.make_request(owner_email="bob@example")

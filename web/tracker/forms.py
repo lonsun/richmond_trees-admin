@@ -170,8 +170,9 @@ class AdoptionRequestForm(BootstrapMixin, forms.ModelForm):
         return email
 
     @property
-    def address_changed(self):
-        return not self.instance.pk or bool(
+    def needs_location(self):
+        """The address is new or changed, or an earlier lookup didn't work."""
+        return self.instance.latitude is None or bool(
             AdoptionRequest.ADDRESS_FIELDS.intersection(self.changed_data)
         )
 

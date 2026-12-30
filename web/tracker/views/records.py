@@ -149,15 +149,19 @@ def adoption_request_edit(request, pk=None):
     instance = get_object_or_404(AdoptionRequest.objects.active(), pk=pk) if pk else None
     form = AdoptionRequestForm(posted(request), instance=instance)
     if form.is_valid():
-        if form.address_changed:
+        if form.needs_location:
             location = geocoding.geocode(form.instance.full_address)
             if location:
                 form.instance.latitude, form.instance.longitude = location
             else:
                 messages.warning(
                     request,
-                    "The address could not be found on the map, so its map location "
-                    "was not updated. Check the address and save it again to retry.",
+                    "The address could not be found on the map. "
+                    + (
+                        "Check it, and save it again to retry."
+                        if form.instance.latitude is None
+                        else "The map still shows the location of the old address."
+                    ),
                 )
         saved = save_new_or_existing(form, request.user)
         verb = "updated" if pk else "created"
