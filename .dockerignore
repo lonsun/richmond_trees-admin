@@ -4,3 +4,6 @@ staticfiles
 .venv
 .env*
 .git
+*.dump
+*.dump.age
+backup-key.txt

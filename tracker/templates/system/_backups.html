@@ -1,0 +1,12 @@
+<section id="check-backups" class="check">
+  <h3>Off-site backups</h3>
+  <p>Finds the newest encrypted copy of the database in the backup storage. One is made every night.</p>
+  {% include "system/_missing.html" with names=missing.backups %}
+  {% if not missing.backups %}
+  <form method="post" action="{% url 'system_check' 'backups' %}" data-indicator:_busy data-on:submit="@post(el.action, {contentType: 'form'})">
+    {% csrf_token %}
+    <button class="btn btn-default" data-attr:disabled="$_busy">Check backups</button>
+  </form>
+  {% include "system/_result.html" with result=backups_result %}
+  {% endif %}
+</section>
