@@ -70,3 +70,6 @@ hr.section-separator { margin: 10px 0; border-color: #c8d7ff; }
 .note-text { white-space: pre-line; }
 .actions { padding-left: 15px; margin-bottom: 0; }
 .map-canvas { height: 70vh; min-height: 400px; }
+.check { max-width: 760px; margin-bottom: 30px; }
+.check .alert { margin: 12px 0 0; overflow-wrap: anywhere; }
+.check-map { height: 260px; margin-top: 12px; }

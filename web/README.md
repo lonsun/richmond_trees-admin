@@ -94,6 +94,7 @@ data again, run it by hand: `heroku run --app NEW python manage.py migrate --fak
 | `tracker/exports.py` | CSV exports |
 | `tracker/auth.py`, `tracker/authlogic.py` | Sign-in rules and Rails password hashes |
 | `tracker/geocoding.py` | Address lookup |
+| `tracker/views/system.py` | The System page, which tests email and Google Maps |
 | `tracker/views/` | Pages |
 
 Deleting an adoption request, planting, maintenance record or note only hides it. The row

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import accounts, records, reports
+from .views import accounts, records, reports, system
 
 urlpatterns = [
     # Signing in
@@ -97,4 +97,7 @@ urlpatterns = [
         reports.adoption_requests_map,
         name="adoption_requests_map",
     ),
+    # Tests of email and Google Maps
+    path("system", system.system, name="system"),
+    path("system/<slug:name>", system.system_check, name="system_check"),
 ]

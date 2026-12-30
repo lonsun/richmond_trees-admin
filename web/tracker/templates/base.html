@@ -39,6 +39,7 @@
             <li><a href="{% url 'adoption_requests_report' %}">Adoption Requests Report</a></li>
           </ul>
         </li>
+        {% nav_link "system" "System" "/system" %}
         <li>
           <form method="post" action="{% url 'logout' %}">{% csrf_token %}
             <button class="nav-button" title="Log out" aria-label="Log out"><span class="glyphicon glyphicon-log-out" aria-hidden="true"></span></button>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}System{% endblock %}
+{% block content %}
+<h2>System</h2>
+<p>Test the services this app depends on. Nothing runs until you press a button.</p>
+{% include "system/_email.html" %}
+{% include "system/_geocoding.html" %}
+<section id="check-map" class="check">
+  <h3>Map</h3>
+  <p>Loads a small map in your browser with a pin at Richmond City Hall, as the report maps do.</p>
+  {% include "system/_missing.html" with names=missing.map %}
+  {% if api_key %}
+  <button type="button" class="btn btn-default" id="map-button" data-key="{{ api_key }}">Load test map</button>
+  <div id="map-result" role="status"></div>
+  <div id="map" class="check-map" hidden></div>
+  <script src="{% static 'system.js' %}"></script>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+<section id="check-geocoding" class="check">
+  <h3>Address lookup</h3>
+  <p>Asks Google where Richmond City Hall is ({{ address }}), as the app does when an adoption request is saved.</p>
+  {% include "system/_missing.html" with names=missing.geocoding %}
+  {% if not missing.geocoding %}
+  <form method="post" action="{% url 'system_check' 'geocoding' %}" data-indicator:_busy data-on:submit="@post(el.action, {contentType: 'form'})">
+    {% csrf_token %}
+    <button class="btn btn-default" data-attr:disabled="$_busy">Test address lookup</button>
+  </form>
+  {% include "system/_result.html" with result=geocoding_result %}
+  {% endif %}
+</section>
