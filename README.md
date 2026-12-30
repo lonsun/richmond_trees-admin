@@ -1,8 +1,11 @@
 # Richmond Trees admin
 
 The staff app for adoption requests, plantings and tree maintenance. It runs at
-https://admin.richmondtrees.org. It replaced a Rails app in December 2026 and still uses that
-app's database tables. The last version of the Rails code is commit `3bbbfe1`.
+https://admin.richmondtrees.org.
+
+It replaced a Rails app in December 2026. The switch happened in place: the Django app was
+deployed to the same Heroku app and uses the same database. The last version of the Rails code is
+commit `3bbbfe1`.
 
 - Django 5.2 LTS, PostgreSQL, and server-rendered pages
 - [Datastar](https://data-star.dev) for the parts that update without a page reload
@@ -40,24 +43,8 @@ Run the tests with `python manage.py test`, and the linter with `ruff check .`.
 | `DEBUG` | no | `1` for local development only |
 
 Without `DEBUG=1`, the app expects to run behind a proxy that handles HTTPS and sets
-`X-Forwarded-Proto` and `X-Forwarded-For`, as Heroku and Cloud Run do. The
-`Dockerfile` is for hosts that run containers.
-
-## Start from the Rails database
-
-Restore a dump of the Rails database into the new one, then run this once:
-
-```sh
-python manage.py migrate --fake-initial
-```
-
-`--fake-initial` sees that the tables exist and leaves them alone. The command only adds
-Django's own tables (`django_*` and `auth_*`).
-
-People keep their usernames and passwords. A password hash from Rails is checked as Rails
-did it, then replaced with a Django hash the first time that person signs in.
-After that, the Rails app no longer accepts that password on the same database, so give
-Django its own copy.
+`X-Forwarded-Proto` and `X-Forwarded-For`, as Heroku does. Heroku doesn't use the `Dockerfile`,
+which is for hosts that run containers.
 
 ## Deploy
 
@@ -68,17 +55,18 @@ The app runs on Heroku as `richmond-trees-admin`, on the heroku-26 stack with th
 git push https://git.heroku.com/richmond-trees-admin.git master:main
 ```
 
-Each deploy runs `migrate --fake-initial` before the new version starts. If a deploy goes
-wrong, `heroku rollback --app richmond-trees-admin` returns to the release before it, but
+Merging to `master` doesn't deploy anything. Each deploy runs the database migrations before the
+new version starts. If a deploy goes wrong, `heroku rollback --app richmond-trees-admin` returns to the release before it, but
 does not undo database migrations.
 
 Afterwards, the System page in the app tests email, Google Maps and the backups.
 
 ## Backups
 
-Heroku keeps its own daily backups for a week. In addition, `python manage.py backup` runs every
-night through Heroku Scheduler. It dumps the database, checks the dump, encrypts it with
-[age](https://age-encryption.org) and stores it in a Google Cloud Storage bucket.
+Heroku makes its own backup every day and keeps each one for a week. For encrypted copies outside
+Heroku, `python manage.py backup` dumps the database, checks the dump, encrypts it with
+[age](https://age-encryption.org) and stores it in a Google Cloud Storage bucket. Heroku Scheduler
+runs it every night once the setup below is done.
 
 Only the public key is on Heroku. Without the private key, which only the owner has, nobody can
 open a backup, and a lost key can't be replaced. The app can add backups but can't change or
@@ -119,6 +107,12 @@ pg_restore --no-owner -d trees_restored trees.dump   # needs PostgreSQL 18's pg_
 ```
 
 Do this every few months, to be sure that the key and the backups still work.
+
+## Passwords from the Rails app
+
+People kept their usernames and passwords. A password hash from Rails is checked as Rails did it,
+then replaced with a Django hash the first time that person signs in. Keep `tracker/authlogic.py`
+until nobody has a Rails hash any more.
 
 ## Where things are
 
