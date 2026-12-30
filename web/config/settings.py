@@ -130,6 +130,10 @@ if DEBUG and not EMAIL_HOST:
 GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "")
 GOOGLE_GEOCODE_KEY = os.environ.get("GOOGLE_GEOCODE_KEY", "")
 
+# Google checks the site's address against the API key's allowed websites. Django's default
+# policy, same-origin, would leave the address out.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 # Production runs behind a proxy (such as Heroku's router) that terminates HTTPS.
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

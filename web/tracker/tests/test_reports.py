@@ -98,6 +98,8 @@ class MapTests(AppTestCase):
     def markers(self, url):
         response = self.client.get(url)
         self.assertContains(response, "maps-key")
+        # Google rejects the key if the browser doesn't tell it which site this is.
+        self.assertEqual(response["Referrer-Policy"], "strict-origin-when-cross-origin")
         found = re.search(r'<script id="markers"[^>]*>(.*?)</script>', response.content.decode())
         return response, json.loads(found.group(1))
 
